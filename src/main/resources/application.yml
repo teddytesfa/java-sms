@@ -1,0 +1,55 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: zemen-eshare-smpp-client
+  
+  # H2 In-Memory Database Configuration
+  datasource:
+    url: jdbc:h2:mem:smppdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+
+# SMPP Client Configurations (Editable via Environment Variables)
+smpp:
+  host: ${SMPP_HOST:localhost}
+  port: ${SMPP_PORT:2775}
+  system-id: ${SMPP_SYSTEM_ID:YOUR_SYSTEM_ID}
+  password: ${SMPP_PASSWORD:YOUR_PASSWORD}
+  bind-type: ${SMPP_BIND_TYPE:TRANSCEIVER}
+  window-size: ${SMPP_WINDOW_SIZE:10}
+  connect-timeout: 10s
+  request-timeout: 30s
+  
+  # Outbound source settings (TON=3 / NPI=0 represents shortcode default)
+  source-address: ${SMPP_SOURCE_ADDRESS:12345}
+  source-ton: ${SMPP_SOURCE_TON:3}
+  source-npi: ${SMPP_SOURCE_NPI:0}
+  
+  default-dest-ton: ${SMPP_DEST_TON:1}
+  default-dest-npi: ${SMPP_DEST_NPI:1}
+  
+  reconnect-delay-seconds: 10
+  max-reconnect-attempts: 20
+
+# Logging Configurations
+logging:
+  level:
+    root: INFO
+    com.zemen.eshare.smpp: DEBUG
+    io.smppgateway: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
